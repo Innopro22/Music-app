@@ -68,7 +68,9 @@ export default function Waveform({ seed, progress, duration, onSeek }: Props) {
   const shown = dragFraction ?? Math.min(1, Math.max(0, progress));
   const count = Math.floor(width / SPACING);
   const heights = count > 0 ? barHeights(seed, count) : [];
+  // The playhead line sits at the current position across the full width.
   const playheadLeft = Math.min(Math.max(0, shown * (width - PLAYHEAD_WIDTH)), Math.max(0, width - PLAYHEAD_WIDTH));
+  const playedEdge = playheadLeft + PLAYHEAD_WIDTH / 2;
 
   return (
     <View
@@ -80,7 +82,7 @@ export default function Waveform({ seed, progress, duration, onSeek }: Props) {
       <View style={styles.bars} pointerEvents="none">
         {heights.map((height, i) => {
           const left = i * SPACING;
-          const played = left + BAR_WIDTH / 2 <= playheadWidth(shown, width);
+          const played = left + BAR_WIDTH / 2 <= playedEdge;
           return (
             <View
               key={i}
@@ -95,11 +97,6 @@ export default function Waveform({ seed, progress, duration, onSeek }: Props) {
       {width > 0 && <View style={[styles.playhead, { left: playheadLeft }]} pointerEvents="none" />}
     </View>
   );
-}
-
-// Right edge of the played region (the playhead line).
-function playheadWidth(fraction: number, width: number) {
-  return fraction * (width - PLAYHEAD_WIDTH) + PLAYHEAD_WIDTH / 2;
 }
 
 const styles = StyleSheet.create({
